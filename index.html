@@ -326,74 +326,88 @@ btnNo.addEventListener('mouseenter', runAway);
 btnNo.addEventListener('click',      runAway);
 
 /* ══════════════════════════════════════
-   MÚSICA — tenta o MP3, cai no sintetizador
+   MÚSICA — arquivo real + sintetizador fallback
 ══════════════════════════════════════ */
 var synthCtx = null;
 
 function startMusic() {
   var mus = document.getElementById('mus');
-  mus.play().catch(function () { playSynth(); });
-  mus.addEventListener('error', function () { playSynth(); }, { once: true });
+  var realStarted = false;
+
+  // Tenta o arquivo real
+  mus.play()
+    .then(function () { realStarted = true; })
+    .catch(function () {});
+
+  // Se depois de 900ms o arquivo não começou, usa o sintetizador
+  setTimeout(function () {
+    if (!realStarted) playSynth();
+  }, 900);
 }
 
 function playSynth() {
+  if (synthCtx) return;
   var AC = window.AudioContext || window.webkitAudioContext;
-  if (!AC || synthCtx) return;
+  if (!AC) return;
+
   synthCtx = new AC();
-  var ctx = synthCtx;
+  var ctx  = synthCtx;
 
-  var bpm = 112, q = 60 / bpm;
-  // Frequências — A major
-  var A3=220, B3=246.9, Cs4=277.2, D4=293.7, E4=329.6, Fs4=370.0, A4=440.0;
-  var B4=493.9, Cs5=554.4, D5=587.3, E5=659.3, Fs5=740.0;
+  // iOS Safari pode criar o contexto suspenso — precisa do resume() explícito
+  var ready = ctx.state === 'suspended' ? ctx.resume() : Promise.resolve();
 
-  // Melodia inspirada em "More Than a Woman"
-  var phrase = [
-    [0,   E5,  1.5], [1.5, D5, 0.5], [2,  Cs5, 1  ], [3,  B4,  1  ],
-    [4,   A4,  2  ],
-    [6,   Fs4, 1  ], [7,  A4,  1  ],
-    [8,   B4,  1.5], [9.5,Cs5, 0.5], [10, D5,  1  ], [11, E5,  1  ],
-    [12,  A4,  2  ],
-    [14,  Cs5, 1  ], [15, D5,  1  ], [16, E5,  1  ], [17, Fs5, 1  ],
-    [18,  E5,  2  ],
-    [20,  D5,  1  ], [21, Cs5, 1  ], [22, B4,  1  ], [23, A4,  1  ],
-    [24,  A4,  4  ]
-  ];
-  var phraseLen = 28 * q;
+  ready.then(function () {
+    var bpm = 112, q = 60 / bpm;
+    var A4=440, B4=493.9, Cs5=554.4, D5=587.3, E5=659.3, Fs5=740, Fs4=370;
 
-  function playNote(freq, start, dur) {
-    var master = ctx.createGain();
-    master.gain.setValueAtTime(0, start);
-    master.gain.linearRampToValueAtTime(0.13, start + 0.04);
-    master.gain.setValueAtTime(0.13, start + dur - 0.06);
-    master.gain.linearRampToValueAtTime(0, start + dur);
-    master.connect(ctx.destination);
+    var phrase = [
+      [0,   E5,  1.5], [1.5, D5,  0.5], [2,   Cs5, 1  ], [3,  B4,  1  ],
+      [4,   A4,  2  ],
+      [6,   Fs4, 1  ], [7,   A4,  1  ],
+      [8,   B4,  1.5], [9.5, Cs5, 0.5], [10,  D5,  1  ], [11, E5,  1  ],
+      [12,  A4,  2  ],
+      [14,  Cs5, 1  ], [15,  D5,  1  ], [16,  E5,  1  ], [17, Fs5, 1  ],
+      [18,  E5,  2  ],
+      [20,  D5,  1  ], [21,  Cs5, 1  ], [22,  B4,  1  ], [23, A4,  1  ],
+      [24,  A4,  4  ]
+    ];
+    var phraseLen = 28 * q;
 
-    var filt = ctx.createBiquadFilter();
-    filt.type = 'lowpass';
-    filt.frequency.value = 1100;
-    filt.connect(master);
+    function playNote(freq, start, dur) {
+      var master = ctx.createGain();
+      var s = start, e = start + dur;
+      master.gain.setValueAtTime(0, s);
+      master.gain.linearRampToValueAtTime(0.14, s + 0.04);
+      master.gain.setValueAtTime(0.14, Math.max(s + 0.05, e - 0.08));
+      master.gain.linearRampToValueAtTime(0, e);
+      master.connect(ctx.destination);
 
-    // Sawtooth + sine = "string" timbre
-    [['sawtooth', 1, 0], ['sine', 0.5, 0], ['sine', 0.25, 12]].forEach(function(o) {
-      var osc = ctx.createOscillator();
-      var g   = ctx.createGain();
-      osc.type = o[0];
-      osc.frequency.value = freq;
-      osc.detune.value    = o[2];
-      g.gain.value = o[1];
-      osc.connect(g); g.connect(filt);
-      osc.start(start); osc.stop(start + dur + 0.05);
-    });
-  }
+      var filt = ctx.createBiquadFilter();
+      filt.type = 'lowpass';
+      filt.frequency.value = 1100;
+      filt.connect(master);
 
-  // Toca 5 repetições (~75s) — mais que suficiente
-  for (var rep = 0; rep < 5; rep++) {
-    var off = rep * phraseLen;
-    phrase.forEach(function(n) {
-      playNote(n[1], ctx.currentTime + 0.15 + off + n[0] * q, n[2] * q);
-    });
-  }
+      [['sawtooth', 1, 0], ['sine', 0.55, 0], ['sine', 0.2, 12]].forEach(function (o) {
+        var osc = ctx.createOscillator();
+        var g   = ctx.createGain();
+        osc.type            = o[0];
+        osc.frequency.value = freq;
+        osc.detune.value    = o[2];
+        g.gain.value        = o[1];
+        osc.connect(g); g.connect(filt);
+        osc.start(s); osc.stop(e + 0.05);
+      });
+    }
+
+    for (var rep = 0; rep < 5; rep++) {
+      var off = rep * phraseLen;
+      (function (offset) {
+        phrase.forEach(function (n) {
+          playNote(n[1], ctx.currentTime + 0.1 + offset + n[0] * q, n[2] * q);
+        });
+      })(off);
+    }
+  });
 }
 
 /* ══════════════════════════════════════
