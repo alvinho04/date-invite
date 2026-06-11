@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Uma perguntinha 💛</title>
+  <!--
+  ═══════════════════════════════════════════════════════
+   NETLIFY DROP — coloque estes 3 arquivos na mesma pasta:
+     • index.html              (este arquivo)
+     • shrek.jpg               (a foto do Shrek que você mandou)
+     • more-than-a-woman.mp3   (baixe do YouTube Music etc.)
+   Depois arraste a PASTA inteira pro netlify.com/drop
+   e mande o link pelo WhatsApp 💛
+  ═══════════════════════════════════════════════════════
+  -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box; margin: 0; padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      user-select: none;
+    }
+    html, body { height: 100%; overflow: hidden; touch-action: manipulation; }
+    body {
+      font-family: 'Quicksand', sans-serif;
+      background: linear-gradient(145deg, #ffb6c9 0%, #ffd6e8 35%, #fff0f5 65%, #ffe0b0 100%);
+      min-height: 100dvh; min-height: 100vh;
+    }
+
+    /* ── coraçõezinhos flutuando ── */
+    .bg { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+    .bh {
+      position: absolute; bottom: -2rem;
+      font-size: var(--s); opacity: .12;
+      animation: rise var(--d) linear var(--dl) infinite;
+    }
+    @keyframes rise { to { transform: translateY(-120vh) rotate(540deg); opacity: 0; } }
+
+    /* ── telas ── */
+    .screen {
+      position: fixed; inset: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 2rem 1.5rem;
+      opacity: 0; pointer-events: none;
+      transition: opacity .55s cubic-bezier(.4,0,.2,1);
+      z-index: 1;
+    }
+    .screen.active { opacity: 1; pointer-events: all; }
+
+    /* ────────────── TELA 1 ────────────── */
+    .s1-emoji {
+      font-size: 4.5rem;
+      animation: sway 3s ease-in-out infinite;
+      margin-bottom: 1.5rem;
+    }
+    @keyframes sway {
+      0%,100% { transform: translateY(0) rotate(-6deg); }
+      50%      { transform: translateY(-14px) rotate(6deg); }
+    }
+    .s1-q {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(1.75rem, 7.5vw, 2.8rem);
+      color: #8b1a4a; text-align: center; line-height: 1.45;
+      margin-bottom: 2.5rem;
+      text-shadow: 0 2px 12px rgba(139,26,74,.15);
+    }
+    .btn-yes {
+      background: linear-gradient(135deg, #ff6b9d, #d92d65);
+      color: #fff; border: none; border-radius: 60px;
+      padding: 17px 52px;
+      font-family: 'Quicksand', sans-serif; font-size: 1.35rem; font-weight: 700;
+      cursor: pointer; box-shadow: 0 8px 28px rgba(217,45,101,.45);
+      animation: heartbeat 2s ease-in-out infinite;
+    }
+    @keyframes heartbeat {
+      0%,100% { transform: scale(1);    box-shadow: 0 8px 28px rgba(217,45,101,.45); }
+      50%      { transform: scale(1.07); box-shadow: 0 14px 40px rgba(217,45,101,.65); }
+    }
+    .btn-yes:active { transform: scale(.95) !important; animation: none; }
+
+    /* botão NÃO */
+    .btn-no {
+      position: fixed; z-index: 10;
+      background: #fff;
+      color: #d92d65;
+      border: 2.5px solid #ff6b9d;
+      border-radius: 40px;
+      padding: 11px 30px;
+      font-family: 'Quicksand', sans-serif; font-size: 1rem; font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(217,45,101,.25);
+      transition:
+        left  .1s cubic-bezier(.25,.46,.45,.94),
+        top   .1s cubic-bezier(.25,.46,.45,.94),
+        transform .25s ease,
+        opacity   .3s  ease;
+      transform-origin: center;
+      opacity: 0;
+    }
+
+    /* ────────────── TELA 2 ────────────── */
+    .s2-title {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(1.7rem, 7vw, 2.5rem);
+      color: #8b1a4a; margin-bottom: .25rem; text-align: center;
+    }
+    .s2-sub { font-size: .9rem; color: rgba(139,26,74,.55); margin-bottom: 1.75rem; text-align: center; }
+    .food-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: .9rem;
+      width: 100%; max-width: 340px;
+    }
+    .food-btn {
+      background: rgba(255,255,255,.9);
+      border: 2px solid rgba(255,140,175,.25); border-radius: 20px;
+      padding: 1.3rem .9rem;
+      font-family: 'Quicksand', sans-serif; font-size: .95rem; font-weight: 700; color: #6a2040;
+      cursor: pointer; box-shadow: 0 4px 14px rgba(217,45,101,.1);
+      display: flex; flex-direction: column; align-items: center; gap: .45rem;
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    .food-btn:active, .food-btn:hover {
+      transform: translateY(-4px) scale(1.04);
+      box-shadow: 0 10px 28px rgba(217,45,101,.22);
+    }
+    .fe { font-size: 2.6rem; line-height: 1; }
+
+    /* ────────────── TELA SHREK ────────────── */
+    .shrek-wrap {
+      display: flex; flex-direction: column;
+      align-items: center; gap: 1.4rem;
+      padding: 1rem;
+    }
+    /* Quadrado para não sumir durante a rotação 2D —
+       portrait rotacionando 90° ficaria mais largo que a tela e seria cortado pelo overflow:hidden do body */
+    #shrekImg {
+      width: min(65vw, 290px);
+      height: min(65vw, 290px);
+      object-fit: cover;
+      border-radius: 18px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.35);
+      display: block;
+      transform-origin: center;
+    }
+    .shrek-label {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(1.5rem, 6.5vw, 2.1rem);
+      color: #8b1a4a; text-align: center;
+      opacity: 0;
+      transition: opacity .7s ease;
+      text-shadow: 0 2px 8px rgba(139,26,74,.2);
+      line-height: 1.4;
+    }
+    .shrek-label.show { opacity: 1; }
+
+    /* ────────────── TELA 3 ────────────── */
+    .msg-card {
+      background: rgba(255,255,255,.92); border-radius: 28px;
+      padding: 2.2rem 1.8rem 2rem;
+      max-width: 360px; width: 100%; text-align: center;
+      box-shadow: 0 16px 48px rgba(217,45,101,.18);
+      position: relative; overflow: hidden;
+    }
+    .msg-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+      background: linear-gradient(90deg, #ff6b9d, #ffd700, #ff6b9d);
+      background-size: 200%;
+      animation: shimmer 2s linear infinite;
+    }
+    @keyframes shimmer { to { background-position: -200% 0; } }
+
+    .chosen-emoji {
+      font-size: 3.2rem; display: block; margin-bottom: 1rem;
+      animation: pop .45s cubic-bezier(.34,1.56,.64,1) both;
+    }
+    @keyframes pop {
+      from { transform: scale(0) rotate(-20deg); }
+      to   { transform: scale(1) rotate(0deg); }
+    }
+    .msg-text {
+      font-size: 1.1rem; line-height: 1.75; color: #5a2040; font-weight: 500;
+      margin-bottom: 1.4rem; white-space: pre-line;
+    }
+    .love-sign { font-family: 'Dancing Script', cursive; font-size: 2.2rem; color: #d92d65; }
+
+    /* ── responsivo pra telas menores ── */
+    @media (max-height: 680px) {
+      .s1-emoji { font-size: 3rem; margin-bottom: .8rem; }
+      .s1-q { font-size: clamp(1.5rem, 6vw, 2.1rem); margin-bottom: 1.5rem; }
+      .food-btn { padding: .9rem .7rem; } .fe { font-size: 2.1rem; }
+      .msg-card { padding: 1.5rem 1.3rem; }
+      #shrekImg { width: min(60vw, 220px); height: min(60vw, 220px); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="bg" id="bg"></div>
+
+<!-- ─────────── Tela 1: A Pergunta ─────────── -->
+<div class="screen active" id="s1">
+  <div class="s1-emoji">🌸</div>
+  <h1 class="s1-q">Será que essa garota linda toparia jantar comigo?</h1>
+  <button class="btn-yes" id="btnYes" onclick="onYes()">Sim 💛</button>
+</div>
+
+<!-- ─────────── Tela 2: Escolha de comida ─────────── -->
+<div class="screen" id="s2">
+  <div class="s2-title">Eba! 🎉</div>
+  <p class="s2-sub">O que você quer comer?</p>
+  <div class="food-grid">
+    <button class="food-btn" onclick="onFood('lamen')">
+      <span class="fe">🍜</span>Lamen
+    </button>
+    <button class="food-btn" onclick="onFood('japa')">
+      <span class="fe">🍱</span>Japa
+    </button>
+    <button class="food-btn" onclick="onFood('italiano')">
+      <span class="fe">🍝</span>Italiano
+    </button>
+    <button class="food-btn" onclick="onFood('carninha')">
+      <span class="fe">🥩</span>Carninha
+    </button>
+  </div>
+</div>
+
+<!-- ─────────── Tela Shrek 💚 ─────────── -->
+<div class="screen" id="s-shrek">
+  <div class="shrek-wrap">
+    <img src="shrek.jpg" id="shrekImg" alt="💚" />
+    <p class="shrek-label" id="shrekLabel">Obrigado por aceitar amor 💛 😂</p>
+  </div>
+</div>
+
+<!-- ─────────── Tela 3: Mensagem fofinha ─────────── -->
+<div class="screen" id="s3">
+  <div class="msg-card">
+    <span class="chosen-emoji" id="cEmoji">💛</span>
+    <p class="msg-text" id="cMsg"></p>
+    <span class="love-sign">te amo 💛</span>
+  </div>
+</div>
+
+<!-- Botão Não (foge) -->
+<button class="btn-no" id="btnNo">Não</button>
+
+<!-- Música: More Than a Woman — Bee Gees -->
+<audio id="mus" src="more-than-a-woman.mp3" preload="auto" loop></audio>
+
+<script>
+/* ══════════════════════════════════════
+   CORAÇÕEZINHOS DE FUNDO
+══════════════════════════════════════ */
+(function () {
+  var bg   = document.getElementById('bg');
+  var pool = ['💛', '🌸', '✨', '💕', '🌺', '🌷'];
+  for (var i = 0; i < 14; i++) {
+    var el = document.createElement('span');
+    el.className = 'bh';
+    el.textContent = pool[i % pool.length];
+    el.style.cssText =
+      'left:' + (Math.random() * 100) + '%;' +
+      '--s:' + (.8 + Math.random() * 1.2) + 'rem;' +
+      '--d:' + (7 + Math.random() * 9) + 's;' +
+      '--dl:' + (Math.random() * 10) + 's';
+    bg.appendChild(el);
+  }
+})();
+
+/* ══════════════════════════════════════
+   BOTÃO NÃO — FOGE NO TOQUE
+══════════════════════════════════════ */
+var btnNo  = document.getElementById('btnNo');
+var btnYes = document.getElementById('btnYes');
+var noTries = 0, noMax = 8;
+
+function placeNoInitial() {
+  var r  = btnYes.getBoundingClientRect();
+  var cx = r.left + r.width / 2 - btnNo.offsetWidth / 2;
+  var cy = r.bottom + 24;
+  btnNo.style.left    = Math.max(8, Math.min(cx, innerWidth  - btnNo.offsetWidth  - 8)) + 'px';
+  btnNo.style.top     = Math.min(cy, innerHeight - btnNo.offsetHeight - 8) + 'px';
+  btnNo.style.opacity = '1';
+}
+
+function runAway(e) {
+  if (e) { e.preventDefault(); e.stopPropagation(); }
+  if (noTries >= noMax) return;
+  noTries++;
+
+  var bw = btnNo.offsetWidth, bh = btnNo.offsetHeight, pad = 18;
+  var cx = parseFloat(btnNo.style.left) || 0;
+  var cy = parseFloat(btnNo.style.top)  || 0;
+  var nx, ny, att = 0;
+
+  do {
+    nx = pad + Math.random() * Math.max(0, innerWidth  - bw - pad * 2);
+    ny = pad + Math.random() * Math.max(0, innerHeight - bh - pad * 2);
+    att++;
+  } while (att < 12 && Math.hypot(nx - cx, ny - cy) < 90);
+
+  var sc = Math.max(.28, 1 - noTries * .09);
+  btnNo.style.left      = nx + 'px';
+  btnNo.style.top       = ny + 'px';
+  btnNo.style.transform = 'scale(' + sc + ')';
+
+  if (noTries >= noMax) {
+    setTimeout(function () {
+      btnNo.style.opacity      = '0';
+      btnNo.style.pointerEvents = 'none';
+    }, 150);
+  }
+}
+
+btnNo.addEventListener('touchstart', runAway, { passive: false });
+btnNo.addEventListener('mouseenter', runAway);
+btnNo.addEventListener('click',      runAway);
+
+/* ══════════════════════════════════════
+   BOTÃO SIM
+══════════════════════════════════════ */
+function onYes() {
+  btnYes.disabled        = true;
+  btnYes.style.animation = 'none';
+  btnNo.style.opacity      = '0';
+  btnNo.style.pointerEvents = 'none';
+
+  // toca música
+  document.getElementById('mus').play().catch(function () {});
+
+  // vibra
+  if (navigator.vibrate) navigator.vibrate([250, 80, 250, 80, 400]);
+
+  // confetti dos lados
+  var colors = ['#ff6b9d', '#ffd700', '#ff9a9e', '#d92d65', '#fff', '#ffb347'];
+  var t = 0;
+  var iv = setInterval(function () {
+    t += 180;
+    if (t > 2800) { clearInterval(iv); return; }
+    confetti({ particleCount: 7, angle: 58,  spread: 55, origin: { x: 0, y: .65 }, colors: colors, scalar: 1.1 });
+    confetti({ particleCount: 7, angle: 122, spread: 55, origin: { x: 1, y: .65 }, colors: colors, scalar: 1.1 });
+  }, 180);
+
+  setTimeout(function () { goTo('s2'); }, 1500);
+}
+
+/* ══════════════════════════════════════
+   SHREK GIRANDO 💚
+══════════════════════════════════════ */
+function startShrekSpin(onDone) {
+  var img   = document.getElementById('shrekImg');
+  var label = document.getElementById('shrekLabel');
+
+  label.classList.remove('show');
+  img.style.transition = '';
+  img.style.transform  = 'rotate(0deg) scale(1)';
+
+  var angle = 0, speed = 20, frame = 0, phase = 'fast';
+
+  function tick() {
+    frame++;
+
+    // depois de ~1.5s em 60fps começa a frear
+    if (phase === 'fast' && frame > 90) phase = 'slow';
+
+    if (phase === 'fast') {
+      angle += speed;
+    } else {
+      speed  = Math.max(0, speed - .2);
+      angle += speed;
+    }
+
+    img.style.transform = 'rotate(' + (angle % 360) + 'deg) scale(1)';
+
+    if (phase === 'slow' && speed <= 0) {
+      // parou — bounce fofo
+      img.style.transition = 'transform .35s cubic-bezier(.34,1.56,.64,1)';
+      img.style.transform  = 'rotate(0deg) scale(1.1)';
+
+      setTimeout(function () {
+        img.style.transform = 'rotate(0deg) scale(1)';
+
+        // aparece o texto
+        label.classList.add('show');
+
+        // confetti de celebração
+        confetti({
+          particleCount: 80,
+          spread: 100,
+          origin: { y: .55 },
+          colors: ['#ff6b9d', '#ffd700', '#fff', '#d92d65', '#22c55e', '#ffb347']
+        });
+
+        setTimeout(onDone, 2000);
+      }, 380);
+      return;
+    }
+
+    requestAnimationFrame(tick);
+  }
+
+  requestAnimationFrame(tick);
+}
+
+/* ══════════════════════════════════════
+   ESCOLHA DE COMIDA
+══════════════════════════════════════ */
+var foods = {
+  lamen:    { e: '🍜', m: 'Um lamen quentinho e você sorrindo na minha frente.\nJá tô apaixonado pela ideia 💛' },
+  japa:     { e: '🍱', m: 'Sushi com você é minha forma favorita\nde qualquer dia da semana 💛' },
+  italiano: { e: '🍝', m: 'Massa, vinho e você.\nEu não preciso de mais nada nessa vida 💛' },
+  carninha: { e: '🥩', m: 'Uma picanha enorme e você feliz na minha frente.\nTudo que eu quero 💛' }
+};
+
+function onFood(type) {
+  var d = foods[type];
+  document.getElementById('cEmoji').textContent = d.e;
+  document.getElementById('cMsg').textContent   = d.m;
+
+  goTo('s-shrek');
+
+  // pequeno delay pra tela do Shrek aparecer antes de girar
+  setTimeout(function () {
+    startShrekSpin(function () { goTo('s3'); });
+  }, 350);
+}
+
+/* ══════════════════════════════════════
+   TRANSIÇÕES ENTRE TELAS
+══════════════════════════════════════ */
+function goTo(id) {
+  var cur  = document.querySelector('.screen.active');
+  var next = document.getElementById(id);
+  if (!next || cur === next) return;
+  cur.classList.remove('active');
+  setTimeout(function () { next.classList.add('active'); }, 280);
+}
+
+/* ══════════════════════════════════════
+   INICIALIZAÇÃO
+══════════════════════════════════════ */
+window.addEventListener('load', function () {
+  setTimeout(placeNoInitial, 100);
+});
+window.addEventListener('resize', function () {
+  if (document.getElementById('s1').classList.contains('active')) placeNoInitial();
+});
+</script>
+</body>
+</html>
