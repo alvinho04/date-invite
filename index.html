@@ -131,6 +131,52 @@
     }
     .fe { font-size: 2.6rem; line-height: 1; }
 
+    /* ── botão Outro ── */
+    .outro-btn {
+      grid-column: 1 / -1;
+      flex-direction: row;
+      justify-content: center;
+      gap: .6rem;
+      padding: 1rem 1.5rem;
+    }
+    .outro-btn .fe { font-size: 1.6rem; }
+
+    /* ── caixa de digitação ── */
+    #outroBox {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: .75rem;
+      width: 100%;
+      max-width: 340px;
+      margin-top: .5rem;
+      animation: pop .3s cubic-bezier(.34,1.56,.64,1) both;
+    }
+    #outroInput {
+      width: 100%;
+      padding: 13px 18px;
+      border: 2px solid #ff6b9d;
+      border-radius: 40px;
+      font-family: 'Quicksand', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #5a2040;
+      background: rgba(255,255,255,.95);
+      outline: none;
+      box-shadow: 0 4px 14px rgba(217,45,101,.12);
+      text-align: center;
+    }
+    #outroInput::placeholder { color: #d4a0b8; font-weight: 500; }
+    #outroInput:focus { border-color: #d92d65; box-shadow: 0 4px 18px rgba(217,45,101,.25); }
+    #outroConfirm {
+      background: linear-gradient(135deg, #ff6b9d, #d92d65);
+      color: #fff; border: none; border-radius: 40px;
+      padding: 12px 36px;
+      font-family: 'Quicksand', sans-serif; font-size: 1rem; font-weight: 700;
+      cursor: pointer; box-shadow: 0 6px 20px rgba(217,45,101,.35);
+    }
+    #outroConfirm:active { transform: scale(.95); }
+
     /* ────────────── TELA SHREK ────────────── */
     .shrek-wrap {
       display: flex; flex-direction: column;
@@ -227,6 +273,15 @@
     <button class="food-btn" onclick="onFood('carninha')">
       <span class="fe">🥩</span>Carninha
     </button>
+    <button class="food-btn outro-btn" onclick="showOutro()">
+      <span class="fe">✏️</span>Outro
+    </button>
+  </div>
+
+  <!-- Input "Outro" -->
+  <div id="outroBox">
+    <input id="outroInput" type="text" placeholder="Qual comida você quer? 🍽️" maxlength="40" />
+    <button id="outroConfirm" onclick="confirmOutro()">Confirmar 💛</button>
   </div>
 </div>
 
@@ -506,18 +561,50 @@ var foods = {
   carninha: { e: '🥩', m: 'Boaa demais, vamos comer então! 💛' }
 };
 
-function onFood(type) {
-  var d = foods[type];
-  document.getElementById('cEmoji').textContent = d.e;
-  document.getElementById('cMsg').textContent   = d.m;
+function onFood(type, customEmoji, customMsg) {
+  var e = customEmoji || foods[type].e;
+  var m = customMsg   || foods[type].m;
+  document.getElementById('cEmoji').textContent = e;
+  document.getElementById('cMsg').textContent   = m;
 
   goTo('s-shrek');
-
-  // pequeno delay pra tela do Shrek aparecer antes de girar
   setTimeout(function () {
     startShrekSpin(function () { goTo('s3'); });
   }, 350);
 }
+
+/* ── Outro: mostra input ── */
+function showOutro() {
+  var box = document.getElementById('outroBox');
+  box.style.display = 'flex';
+  setTimeout(function () { document.getElementById('outroInput').focus(); }, 50);
+}
+
+/* ── Outro: confirma e salva ── */
+function confirmOutro() {
+  var val = document.getElementById('outroInput').value.trim();
+  if (!val) {
+    document.getElementById('outroInput').focus();
+    return;
+  }
+
+  // Salva no localStorage (fica no dispositivo)
+  try { localStorage.setItem('date-invite-food', val); } catch(e) {}
+
+  // Esconde o box
+  document.getElementById('outroBox').style.display = 'none';
+  document.getElementById('outroInput').value = '';
+
+  // Vai pro fluxo normal com a comida digitada
+  onFood(null, '✨', val + '? Combinação perfeita 💛');
+}
+
+/* Enter no input também confirma */
+document.addEventListener('DOMContentLoaded', function () {
+  document.getElementById('outroInput').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') confirmOutro();
+  });
+});
 
 /* ══════════════════════════════════════
    TRANSIÇÕES ENTRE TELAS
